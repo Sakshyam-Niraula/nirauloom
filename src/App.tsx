@@ -50,15 +50,10 @@ export function App() {
               <Route path="/creator-rewards" element={<CreatorRewardsPage />} />
               <Route path="/creator-wall" element={<CreatorWallPage />} />
               
+              {/* Submission page is public so creators can preview the requirements before signing up. */}
+              <Route path="/submit" element={<SubmitPage />} />
+
               {/* Protected Authenticated Routes */}
-              <Route 
-                path="/submit" 
-                element={
-                  <ProtectedRoute>
-                    <SubmitPage />
-                  </ProtectedRoute>
-                } 
-              />
               <Route 
                 path="/dashboard" 
                 element={
