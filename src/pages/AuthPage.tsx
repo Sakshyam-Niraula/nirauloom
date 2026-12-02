@@ -52,7 +52,8 @@ export const AuthPage: React.FC = () => {
         }
       } else if (mode === 'signup') {
         trackConversion('signup_form_submitted');
-        const res = await signUp(email, password, username, displayName, referralCode);
+        const callbackUrl = `${window.location.origin}/auth/callback?redirect=${encodeURIComponent(safeRedirect || '/dashboard')}`;
+        const res = await signUp(email, password, username, displayName, referralCode, callbackUrl);
         if (res.error) {
           setErrorMsg(res.error);
         } else {
