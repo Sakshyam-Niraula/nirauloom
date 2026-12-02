@@ -178,7 +178,7 @@ export const SubmitPage: React.FC = () => {
           <div className="rounded-2xl border border-sand-200/15 bg-forest-900/40 p-5">
             <h2 className="font-bold text-sand-100">What you'll need</h2>
             <ul className="text-sm text-sand-300/75 mt-3 space-y-2 list-disc pl-5">
-              <li>Project or product name</li><li>Public website or demo URL</li><li>Short description and category</li><li>Optional logo, screenshots, and tags</li>
+              <li>Project name</li><li>Website, live demo, or GitHub repository link</li><li>Choose a category (preselected)</li><li>A short description is helpful but optional</li>
             </ul>
           </div>
           <div className="rounded-2xl border border-sand-200/15 bg-forest-900/40 p-5">
@@ -190,8 +190,8 @@ export const SubmitPage: React.FC = () => {
         </div>
         <div className="rounded-2xl bg-forest-900/60 border border-electric-500/25 p-6 text-center">
           <p className="text-sm text-sand-200">No payment or paid promotion is required. You retain ownership of your project.</p>
-          <Link to="/auth?mode=signup" className="inline-flex items-center justify-center gap-2 mt-5 px-6 py-3 rounded-xl bg-electric-600 hover:bg-electric-500 text-white text-sm font-bold transition-colors">Create your free account <ExternalLink className="w-4 h-4" /></Link>
-          <p className="text-xs text-sand-300/55 mt-3">Already have an account? <Link to="/auth" className="text-electric-300 hover:text-electric-200">Sign in</Link>.</p>
+          <Link to="/auth?mode=signup&redirect=%2Fsubmit" className="inline-flex items-center justify-center gap-2 mt-5 px-6 py-3 rounded-xl bg-electric-600 hover:bg-electric-500 text-white text-sm font-bold transition-colors">Create your free account <ExternalLink className="w-4 h-4" /></Link>
+          <p className="text-xs text-sand-300/55 mt-3">Already have an account? <Link to="/auth?redirect=%2Fsubmit" className="text-electric-300 hover:text-electric-200">Sign in</Link>.</p>
         </div>
       </div>
     );
@@ -266,7 +266,7 @@ export const SubmitPage: React.FC = () => {
         {/* URL + AI Auto-Fill Helper */}
         <div className="p-5 rounded-2xl bg-forest-900/40 border border-sand-200/15 backdrop-blur-sm space-y-4">
           <div className="flex items-center justify-between">
-            <label className="block text-xs font-bold text-sand-100">Website URL *</label>
+            <label className="block text-xs font-bold text-sand-100">Project link (website, demo, or GitHub) *</label>
             <button
               type="button"
               onClick={handleAIAssist}
@@ -292,7 +292,7 @@ export const SubmitPage: React.FC = () => {
             <input
               type="url"
               required
-              placeholder="https://yourapp.com"
+              placeholder="https://yourproject.com or github.com/you/project"
               value={websiteUrl}
               onChange={(e) => setWebsiteUrl(e.target.value)}
               className="w-full pl-10 pr-4 py-2.5 bg-forest-950 border border-sand-200/20 rounded-xl text-xs text-sand-100 placeholder-sand-300/40 focus:outline-none focus:ring-1 focus:ring-electric-500"
@@ -317,7 +317,7 @@ export const SubmitPage: React.FC = () => {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-semibold text-sand-200 mb-1">Creation Name *</label>
+              <label className="block text-xs font-semibold text-sand-200 mb-1">Project Name *</label>
               <input
                 type="text"
                 required
@@ -340,10 +340,9 @@ export const SubmitPage: React.FC = () => {
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-sand-200 mb-1">Tagline (One sentence) *</label>
+            <label className="block text-xs font-semibold text-sand-200 mb-1">Tagline (optional)</label>
             <input
               type="text"
-              required
               maxLength={120}
               placeholder="e.g. Generative interactive shader loom for web designers and digital artists"
               value={tagline}
@@ -354,11 +353,10 @@ export const SubmitPage: React.FC = () => {
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-sand-200 mb-1">Full Description *</label>
+            <label className="block text-xs font-semibold text-sand-200 mb-1">Short Description (optional)</label>
             <textarea
               rows={4}
-              required
-              placeholder="Explain what problem it solves, key architectural highlights, technology stack, and who will find it valuable..."
+              placeholder="What does your project do? A sentence or two is enough to start."
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               className="w-full px-3.5 py-2 bg-forest-950 border border-sand-200/20 rounded-xl text-xs text-sand-100 placeholder-sand-300/40 focus:outline-none focus:ring-1 focus:ring-electric-500"
