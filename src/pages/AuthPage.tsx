@@ -59,7 +59,9 @@ export const AuthPage: React.FC = () => {
           trackConversion('signup_email_sent');
           setSuccessMsg(res.message || 'Account created successfully!');
           if (isLiveSupabase) {
-            setSuccessMsg('Check your inbox (and spam folder) for the confirmation email. Open its link and NIRAULOOM will take you straight back to your project submission.');
+            setSuccessMsg(safeRedirect === '/submit'
+              ? 'Check your inbox (and spam folder) for the confirmation email. Open its link and NIRAULOOM will take you straight back to your project submission.'
+              : 'Check your inbox (and spam folder) for the confirmation email, then open the link to activate your account.');
           } else {
             setTimeout(() => navigate(safeRedirect || '/dashboard', { replace: true }), 1200);
           }
