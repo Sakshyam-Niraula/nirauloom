@@ -26,7 +26,9 @@ export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({
 
   // Not authenticated
   if (!user) {
-    return <Navigate to={`/auth?redirect=${encodeURIComponent(location.pathname)}`} replace />;
+    const authParams = new URLSearchParams({ redirect: location.pathname });
+    if (location.pathname === '/submit') authParams.set('mode', 'signup');
+    return <Navigate to={`/auth?${authParams.toString()}`} replace />;
   }
 
   // Requires admin role
