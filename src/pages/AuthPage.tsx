@@ -3,7 +3,6 @@ import { useNavigate, useLocation } from 'react-router-dom';
 import { 
   Mail, 
   Lock, 
-  User, 
   AlertCircle, 
   CheckCircle, 
   Shield,
@@ -28,8 +27,6 @@ export const AuthPage: React.FC = () => {
   const [mode, setMode] = useState<'signin' | 'signup' | 'forgot'>(initialMode);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [username, setUsername] = useState('');
-  const [displayName, setDisplayName] = useState('');
 
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
@@ -52,15 +49,19 @@ export const AuthPage: React.FC = () => {
         }
       } else if (mode === 'signup') {
         trackConversion('signup_form_submitted');
+        const inferredUsername = email.split('@')[0].toLowerCase().replace(/[^a-z0-9_]/g, '').slice(0, 24) || 'creator';
+        const inferredDisplayName = inferredUsername.replace(/[._-]+/g, ' ').replace(/\b\w/g, (letter) => letter.toUpperCase());
         const callbackUrl = `${window.location.origin}/auth/callback?redirect=${encodeURIComponent(safeRedirect || '/dashboard')}`;
-        const res = await signUp(email, password, username, displayName, referralCode, callbackUrl);
+        const res = await signUp(email, password, inferredUsername, inferredDisplayName, referralCode, callbackUrl);
         if (res.error) {
           setErrorMsg(res.error);
         } else {
           trackConversion('signup_email_sent');
           setSuccessMsg(res.message || 'Account created successfully!');
-          if (!isLiveSupabase) {
-            setTimeout(() => navigate('/dashboard', { replace: true }), 1200);
+          if (isLiveSupabase) {
+            setSuccessMsg('Check your inbox (and spam folder) for the confirmation email. Open its link and NIRAULOOM will take you straight back to your project submission.');
+          } else {
+            setTimeout(() => navigate(safeRedirect || '/dashboard', { replace: true }), 1200);
           }
         }
       } else if (mode === 'forgot') {
@@ -181,34 +182,7 @@ export const AuthPage: React.FC = () => {
           {/* Form */}
           <form onSubmit={handleSubmit} className="space-y-3.5">
             {mode === 'signup' && (
-              <>
-                <div>
-                  <label className="block text-xs font-semibold text-sand-200 mb-1">Username *</label>
-                  <div className="relative">
-                    <User className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-sand-300/40" />
-                    <input
-                      type="text"
-                      required
-                      placeholder="e.g. creative_coder"
-                      value={username}
-                      onChange={(e) => setUsername(e.target.value.toLowerCase().replace(/[^a-z0-9_]/g, ''))}
-                      className="w-full pl-10 pr-3 py-2 bg-forest-950 border border-sand-200/20 rounded-xl text-xs text-sand-100 focus:outline-none focus:ring-1 focus:ring-electric-500"
-                    />
-                  </div>
-                </div>
-
-                <div>
-                  <label className="block text-xs font-semibold text-sand-200 mb-1">Display Name *</label>
-                  <input
-                    type="text"
-                    required
-                    placeholder="e.g. Alex Rivera"
-                    value={displayName}
-                    onChange={(e) => setDisplayName(e.target.value)}
-                    className="w-full px-3.5 py-2 bg-forest-950 border border-sand-200/20 rounded-xl text-xs text-sand-100 focus:outline-none focus:ring-1 focus:ring-electric-500"
-                  />
-                </div>
-              </>
+              <p className="text-[11px] text-sand-300/65">Your creator username and display name will be created automatically. You can personalize your profile later.</p>
             )}
 
             <div>
