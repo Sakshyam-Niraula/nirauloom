@@ -37,7 +37,7 @@ export const HomePage: React.FC = () => {
     if (query.trim()) navigate(`/explore?q=${encodeURIComponent(query.trim())}`);
     else navigate('/explore');
   };
-  const publishPath = user ? '/submit' : '/auth?mode=signup';
+  const publishPath = user ? '/submit' : '/submit';
   const signupClick = () => { if (!user) trackConversion('signup_cta_click'); };
 
   return (
