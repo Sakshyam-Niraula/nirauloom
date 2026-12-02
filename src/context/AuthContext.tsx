@@ -9,7 +9,7 @@ interface AuthContextType {
   loading: boolean;
   isLiveSupabase: boolean;
   signInWithPassword: (email: string, pass: string) => Promise<{ error?: string }>;
-  signUp: (email: string, pass: string, username: string, displayName: string, referralCode?: string) => Promise<{ error?: string; message?: string }>;
+  signUp: (email: string, pass: string, username: string, displayName: string, referralCode?: string, redirectTo?: string) => Promise<{ error?: string; message?: string }>;
   signInWithOAuth: (provider: 'google' | 'github', redirectTo?: string) => Promise<{ error?: string }>;
   resetPassword: (email: string) => Promise<{ error?: string; message?: string }>;
   signOut: () => Promise<void>;
@@ -153,7 +153,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     return {};
   };
 
-  const signUp = async (email: string, pass: string, username: string, displayName: string, referralCode?: string): Promise<{ error?: string; message?: string }> => {
+  const signUp = async (email: string, pass: string, username: string, displayName: string, referralCode?: string, redirectTo?: string): Promise<{ error?: string; message?: string }> => {
     if (isSupabaseConfigured && supabase) {
       const { error } = await supabase.auth.signUp({
         email,
@@ -161,7 +161,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         options: {
           // Keep confirmation on the same host that initiated registration.
           // This is important for Cloudflare Pages preview deployments.
-          emailRedirectTo: `${window.location.origin}/auth/callback`,
+          emailRedirectTo: redirectTo || `${window.location.origin}/auth/callback`,
           data: {
             username,
             full_name: displayName,
