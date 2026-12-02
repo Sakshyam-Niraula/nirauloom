@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ArrowDownRight, ArrowRight, ArrowUpRight, Search, Sparkles, WovenNIcon as MissingIcon } from 'lucide-react';
+import { ArrowDownRight, ArrowRight, ArrowUpRight, Search } from 'lucide-react';
 import { WovenNIcon } from '../components/brand/Logo';
 import { CreationCard } from '../components/creations/CreationCard';
 import { usePlatform } from '../context/PlatformContext';
