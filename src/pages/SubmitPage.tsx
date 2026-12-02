@@ -99,7 +99,7 @@ export const SubmitPage: React.FC = () => {
     e.preventDefault();
     const clean = tagInput.trim().toLowerCase().replace(/[^a-z0-9-]/g, '');
     if (clean && !tags.includes(clean)) {
-      setTags([...tags, clean]);
+      setTags(current => [...current, clean]);
       setTagInput('');
     }
   };
@@ -109,9 +109,23 @@ export const SubmitPage: React.FC = () => {
   };
 
   const handleAddScreenshot = () => {
-    if (screenshotInput.trim()) {
-      setScreenshots([...screenshots, screenshotInput.trim()]);
+    const value = screenshotInput.trim();
+    if (!value) return;
+    try {
+      const parsed = new URL(value);
+      if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
+        setErrorMsg('Screenshot links must use http:// or https://');
+        return;
+      }
+      if (screenshots.includes(value)) {
+        setErrorMsg('That screenshot has already been added.');
+        return;
+      }
+      setErrorMsg('');
+      setScreenshots(current => [...current, value]);
       setScreenshotInput('');
+    } catch {
+      setErrorMsg('Enter a valid screenshot URL before adding it.');
     }
   };
 
@@ -124,45 +138,60 @@ export const SubmitPage: React.FC = () => {
       return;
     }
 
-    // URL validation
-    if (!websiteUrl.startsWith('http://') && !websiteUrl.startsWith('https://')) {
-      setErrorMsg('Website URL must start with http:// or https://');
+    const cleanName = name.trim();
+    const cleanUrl = websiteUrl.trim();
+
+    if (!cleanName) {
+      setErrorMsg('Enter your project name to continue.');
+      return;
+    }
+
+    try {
+      const parsed = new URL(cleanUrl);
+      if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
+        setErrorMsg('Project links must use http:// or https://');
+        return;
+      }
+    } catch {
+      setErrorMsg('Enter a valid project URL, including https://');
       return;
     }
 
     setSubmitting(true);
+    try {
+      const slug = cleanName.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '') + '-' + Math.random().toString(36).substring(2, 6);
+      const fallbackLogo = logoUrl.trim() || `https://api.dicebear.com/7.x/shapes/svg?seed=${encodeURIComponent(cleanName)}`;
 
-    const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '') + '-' + Math.random().toString(36).substring(2, 6);
-
-    const fallbackLogo = logoUrl.trim() || `https://api.dicebear.com/7.x/shapes/svg?seed=${name}`;
-
-    const res = await submitCreation({
-      name: name.trim(),
-      slug,
-      tagline: tagline.trim() || name.trim(),
-      description: description.trim(),
-      website_url: websiteUrl.trim(),
-      logo_url: fallbackLogo,
-      screenshots,
-      category_id: categoryId,
-      subcategory_id: subcategoryId || undefined,
-      pricing_type: pricingType,
-      is_featured: false,
-      is_student_indie: isStudentIndie,
-      origin_country: originCountry || 'Global',
-      tags,
-    });
-
-    setSubmitting(false);
-
-    if (res.success && res.id) {
-      trackConversion('project_submission_succeeded');
-      setSuccessSubmission({
-        id: res.id,
-        status: user.is_admin ? 'approved' : 'pending',
+      const res = await submitCreation({
+        name: cleanName,
+        slug,
+        tagline: tagline.trim() || cleanName,
+        description: description.trim(),
+        website_url: cleanUrl,
+        logo_url: fallbackLogo,
+        screenshots,
+        category_id: categoryId,
+        subcategory_id: subcategoryId || undefined,
+        pricing_type: pricingType,
+        is_featured: false,
+        is_student_indie: isStudentIndie,
+        origin_country: originCountry || 'Global',
+        tags,
       });
-    } else {
-      setErrorMsg(res.error || 'Failed to submit creation. Please check your inputs.');
+
+      if (res.success && res.id) {
+        trackConversion('project_submission_succeeded');
+        setSuccessSubmission({
+          id: res.id,
+          status: user.is_admin ? 'approved' : 'pending',
+        });
+      } else {
+        setErrorMsg(res.error || 'We could not submit your project. Please review the details and try again.');
+      }
+    } catch {
+      setErrorMsg('Something went wrong while submitting. Your details are still here—please try again.');
+    } finally {
+      setSubmitting(false);
     }
   };
 
@@ -321,6 +350,7 @@ export const SubmitPage: React.FC = () => {
               <input
                 type="text"
                 required
+                maxLength={80}
                 placeholder="e.g. PrismWeave"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
@@ -349,7 +379,7 @@ export const SubmitPage: React.FC = () => {
               onChange={(e) => setTagline(e.target.value)}
               className="w-full px-3.5 py-2 bg-forest-950 border border-sand-200/20 rounded-xl text-xs text-sand-100 focus:outline-none focus:ring-1 focus:ring-electric-500"
             />
-            <p className="text-[10px] text-sand-300/50 mt-1">Keep it concise and punchy for the app launcher card.</p>
+            <p className="text-[10px] text-sand-300/50 mt-1">A clear one-line summary helps visitors understand your project quickly.</p>
           </div>
 
           <div>
@@ -521,8 +551,8 @@ export const SubmitPage: React.FC = () => {
 
         {/* Submit Action */}
         <div className="pt-2 flex items-center justify-between">
-          <p className="text-[11px] text-sand-300/60 max-w-sm">
-            Submissions are verified by community moderators before appearing in global discovery.
+          <p className="text-[11px] text-sand-300/70 max-w-sm">
+            Your listing is sent for review before it appears in Explore. You can use the Creator Dashboard to follow your submission.
           </p>
 
           <button
